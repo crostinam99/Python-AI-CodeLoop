@@ -111,8 +111,8 @@ Al finalizar sesión, antes de agotar cuota, o tras cada hito relevante:
    ## Checkpoint — <YYYY-MM-DD HH:MM>
    - **Rama**: <nombre-rama>
    - **Último commit**: <hash> — <mensaje>
-   - **Commit WIP hash**: <hash> (si se hizo commit WIP)
-   - **Stash ref**: <referencia exacta> (si se utilizó stash)
+   - **Commit WIP hash**: <hash> *(si se usó commit WIP — mutuamente exclusivo con Stash ref)*
+   - **Stash ref**: <referencia exacta> *(si se usó stash — mutuamente exclusivo con Commit WIP hash)*
    - **Cambios pendientes**: <lista de archivos modificados/no commiteados>
    - **Tareas completadas**: <lista>
    - **Tareas pendientes**: <lista con prioridad>
@@ -145,10 +145,10 @@ Al finalizar sesión, antes de agotar cuota, o tras cada hito relevante:
 
 - **Lenguaje principal**: Python 3.11+
 - **Gestión de dependencias**: `uv` / `pip` + `pyproject.toml`
-- **Tests**: `pytest` + `pytest-cov` (cobertura mínima 80%)
+- **Tests**: `pytest` + `pytest-cov` (cobertura mínima **80%**; **gate de CI obligatorio cuando exista workflow**: PR falla si cobertura < 80%)
 - **Lint/Format**: `ruff` + `black`
 - **Type-check**: `mypy` (strict mode)
-- **CI**: GitHub Actions (validaciones en PR)
+- **CI**: GitHub Actions (validaciones en PR — **pendiente de implementar**; debe ejecutar: `pytest --cov --cov-fail-under=80`, `ruff check`, `black --check`, `mypy --strict`)
 
 ---
 
