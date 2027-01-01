@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
+from copy import deepcopy
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any
+from math import isfinite
+from typing import Any, cast
 
 
 class ValidationStatus(StrEnum):
@@ -41,9 +44,58 @@ def _valid_name(name: object) -> bool:
     return isinstance(name, str) and bool(name) and name == name.strip()
 
 
+_MAX_DETAILS_DEPTH = 64
+_MAX_DETAILS_NODES = 10_000
+_MAX_DETAILS_SIZE = 1_048_576
+
+
+def _copy_json_value(value: object, depth: int, budget: list[int]) -> object:
+    """Copy native JSON values without invoking arbitrary object serializers."""
+    budget[0] -= 1
+    if depth > _MAX_DETAILS_DEPTH or budget[0] < 0:
+        raise ValueError
+    if type(value) is str:
+        budget[1] -= len(value)
+    elif type(value) is int:
+        budget[1] -= value.bit_length()
+    if budget[1] < 0:
+        raise ValueError
+
+    if value is None or type(value) in (str, bool, int):
+        return value
+    if type(value) is float and isfinite(value):
+        return value
+    if type(value) is dict:
+        copied: dict[str, object] = {}
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError
+            _copy_json_value(key, depth + 1, budget)
+            copied[key] = _copy_json_value(item, depth + 1, budget)
+        return copied
+    if type(value) is list:
+        return [_copy_json_value(item, depth + 1, budget) for item in value]
+    raise ValueError
+
+
+def _snapshot_details(details: object) -> dict[str, Any] | None:
+    """Copy validated JSON data without retaining aliases or accepting coercions."""
+    if type(details) is not dict:
+        return None
+    try:
+        snapshot = cast(
+            "dict[str, Any]",
+            _copy_json_value(details, 0, [_MAX_DETAILS_NODES, _MAX_DETAILS_SIZE]),
+        )
+        encoded = json.dumps(snapshot, allow_nan=False)
+    except (ValueError, TypeError, RuntimeError):
+        return None
+    return snapshot if len(encoded) <= _MAX_DETAILS_SIZE else None
+
+
 @dataclass(frozen=True, slots=True)
 class ValidatorResult:
-    """Resultado individual; los datos inválidos no constituyen una aprobación."""
+    """Resultado individual con una copia JSON independiente de los metadatos."""
 
     validator: str
     status: ValidationStatus
@@ -51,13 +103,24 @@ class ValidatorResult:
     details: dict[str, Any] = field(default_factory=dict)
     duration_ms: int = 0
 
+    def __post_init__(self) -> None:
+        snapshot = _snapshot_details(object.__getattribute__(self, "details"))
+        object.__setattr__(self, "details", snapshot)
+
+    def __getattribute__(self, name: str) -> Any:
+        """Expose a defensive copy, including nested JSON values."""
+        value = object.__getattribute__(self, name)
+        if name == "details":
+            return deepcopy(value)
+        return value
+
     def input_error(self) -> str | None:
         """Describe una entrada inválida sin confiar en sus valores."""
         if not _valid_name(self.validator):
             return "nombre de validador inválido"
         if not isinstance(self.status, ValidationStatus):
             return "estado no reconocido"
-        if not isinstance(self.message, str) or not isinstance(self.details, dict):
+        if not isinstance(self.message, str) or object.__getattribute__(self, "details") is None:
             return "metadatos inválidos"
         if (
             not isinstance(self.duration_ms, int)
@@ -154,21 +217,24 @@ def _normalize_result(
     return result, None
 
 
-def consolidate_results(
+def _consolidate_results(
     results: list[ValidatorResult],
     mandatory: tuple[str, ...] = MANDATORY_VALIDATORS,
-) -> ValidationSummary:
-    """Consolida una sola política fail-closed, con diagnósticos de entradas inválidas."""
+) -> tuple[ValidationSummary, tuple[str | None, ...]]:
+    """Consolida resultados y conserva las causas en el orden de cada entrada."""
     required, valid_policy = _required_validators(mandatory)
     normalized: list[ValidatorResult] = []
     blocking_reasons: list[str] = []
+    result_reasons: list[str | None] = []
     seen: set[str] = set()
     duplicates: list[str] = []
     missing: list[str] = []
 
     def record(result: ValidatorResult, reason: str | None = None) -> None:
         normalized.append(result)
-        if (blocking := reason or result.blocking_reason()) is not None:
+        blocking = reason if reason is not None else result.blocking_reason()
+        result_reasons.append(blocking)
+        if blocking is not None:
             blocking_reasons.append(f"{result.validator}: {blocking}")
 
     if not valid_policy:
@@ -197,7 +263,7 @@ def consolidate_results(
     for result in normalized:
         counts[result.status] += 1
 
-    return ValidationSummary(
+    summary = ValidationSummary(
         total=len(normalized),
         passed=counts[ValidationStatus.PASSED],
         failed=counts[ValidationStatus.FAILED],
@@ -210,6 +276,17 @@ def consolidate_results(
         missing_validators=tuple(missing),
         duplicate_validators=tuple(duplicates),
     )
+
+    return summary, tuple(result_reasons)
+
+
+def consolidate_results(
+    results: list[ValidatorResult],
+    mandatory: tuple[str, ...] = MANDATORY_VALIDATORS,
+) -> ValidationSummary:
+    """Consolida una sola política fail-closed, con diagnósticos de entradas inválidas."""
+    summary, _ = _consolidate_results(results, mandatory)
+    return summary
 
 
 def check_all_passed(
@@ -225,6 +302,7 @@ def summarize_failures(
     mandatory: tuple[str, ...] = MANDATORY_VALIDATORS,
 ) -> list[dict[str, Any]]:
     """Incluye faltantes, duplicados y entradas inválidas, no solo fallos recibidos."""
+    summary, reasons = _consolidate_results(results, mandatory)
     return [
         {
             "validator": result.validator,
@@ -232,8 +310,8 @@ def summarize_failures(
             "message": result.message,
             "details": result.details,
             "duration_ms": result.duration_ms,
-            "blocking_reason": result.blocking_reason(),
+            "blocking_reason": reason,
         }
-        for result in consolidate_results(results, mandatory).results
-        if result.is_blocking()
+        for result, reason in zip(summary.results, reasons, strict=True)
+        if reason is not None
     ]

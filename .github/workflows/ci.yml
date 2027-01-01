@@ -54,12 +54,33 @@ jobs:
       - name: MyPy (strict type check)
         run: uv run --no-sync mypy --strict src
 
-      - name: Pytest + Coverage (combined >= 80%)
+      - name: Pytest + Coverage (combined >= 99%)
         run: |
           uv run --no-sync pytest tests/ \
             --cov=src --cov-branch \
-            --cov-report=term-missing \
-            --cov-fail-under=80
+            --cov-report=term-missing --cov-report=json:coverage.json \
+            --cov-fail-under=99
+
+      - name: Coverage gates (lines and branches >= 99%)
+        run: |
+          uv run --no-sync python - <<'PYCODE'
+          import json
+          from pathlib import Path
+
+          totals = json.loads(Path("coverage.json").read_text(encoding="utf-8"))["totals"]
+          for label, covered_key, total_key in (
+              ("lines", "covered_lines", "num_statements"),
+              ("branches", "covered_branches", "num_branches"),
+          ):
+              covered, total = totals[covered_key], totals[total_key]
+              if type(covered) is not int or type(total) is not int:
+                  raise SystemExit(f"Invalid {label} coverage counts")
+              if not 0 <= covered <= total or total == 0:
+                  raise SystemExit(f"Invalid {label} coverage counts")
+              print(f"{label}: {covered}/{total} ({100 * covered / total:.2f}%)")
+              if 100 * covered < 99 * total:
+                  raise SystemExit(f"{label} coverage below 99%")
+          PYCODE
 
       - name: Bandit (security scan, loads pyproject.toml)
         run: uv run --no-sync bandit -c pyproject.toml -r src -f json

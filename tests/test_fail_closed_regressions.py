@@ -182,3 +182,43 @@ def test_malformed_status_never_approves(raw: object) -> None:
     assert not check_all_passed(results)
     assert consolidate_results(results).errors == 1
     assert summarize_failures(results)
+
+
+def test_failure_report_preserves_canonical_reasons() -> None:
+    results = [
+        ValidatorResult("compileall", ValidationStatus.PASSED, duration_ms=-1),
+        ValidatorResult("compileall", ValidationStatus.PASSED),
+        ValidatorResult("ruff", ValidationStatus.ERROR, message="duración inválida"),
+        ValidatorResult("black", cast(ValidationStatus, "passed")),
+        ValidatorResult("mypy", ValidationStatus.PASSED, message=cast(str, None)),
+        ValidatorResult("pytest", ValidationStatus.SKIPPED),
+        ValidatorResult("bandit", ValidationStatus.FAILED),
+        ValidatorResult("", ValidationStatus.PASSED),
+        ValidatorResult("unexpected", ValidationStatus.PASSED),
+    ]
+    expected = [
+        ("policy", "política obligatoria inválida"),
+        ("compileall", "duración inválida"),
+        ("compileall", "resultado duplicado"),
+        ("ruff", "error de ejecución del validador"),
+        ("black", "estado no reconocido"),
+        ("mypy", "metadatos inválidos"),
+        ("pytest", "validador omitido"),
+        ("bandit", "validación fallida"),
+        ("input", "resultado o nombre de validador inválido"),
+        ("unexpected", "validador no esperado"),
+        ("pip-audit", "validador obligatorio no ejecutado"),
+    ]
+    summary = consolidate_results(results, ())
+    failures = summarize_failures(results, ())
+    assert not summary.all_passed
+    assert [(f["validator"], f["blocking_reason"]) for f in failures] == expected
+    assert summary.blocking_reasons == tuple(f"{name}: {reason}" for name, reason in expected)
+    assert failures[3]["message"] == "duración inválida"
+
+
+def test_invalid_result_container_preserves_reason() -> None:
+    results = cast(list[ValidatorResult], None)
+    failures = summarize_failures(results)
+    assert failures[0]["blocking_reason"] == "lista de resultados inválida"
+    assert len(failures) == len(MANDATORY_VALIDATORS) + 1
