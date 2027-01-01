@@ -1,7 +1,9 @@
 """Pruebas específicas para validator_results — Fail-closed estricto."""
 
+from math import isclose
+from typing import cast
+import dataclasses
 import pytest
-from hypothesis import given, strategies as st
 from python_ai_codeloop.validator_results import (
     ValidatorResult,
     ValidationStatus,
@@ -146,17 +148,9 @@ class TestConsolidateResults:
 
     def test_unknown_status_treated_as_error(self):
         """Estado desconocido se trata como ERROR."""
-        class UnknownStatus(str):
-            pass
-
-        results = [
-            ValidatorResult(v, ValidationStatus.PASSED) for v in MANDATORY_VALIDATORS
-        ]
-        # Simular estado desconocido pasando string inválido
+        results = [ValidatorResult(v, ValidationStatus.PASSED) for v in MANDATORY_VALIDATORS]
         results[0] = ValidatorResult(
-            MANDATORY_VALIDATORS[0],
-            ValidationStatus.ERROR,  # from_string convierte desconocido a ERROR
-            message="Estado desconocido simulado"
+            MANDATORY_VALIDATORS[0], cast(ValidationStatus, "unknown")
         )
         summary = consolidate_results(results)
         assert summary.all_passed is False
@@ -167,19 +161,17 @@ class TestSummarizeFailures:
     """Pruebas de summarize_failures."""
 
     def test_only_blocking_results_included(self):
-        results = [
-            ValidatorResult("v1", ValidationStatus.PASSED),
-            ValidatorResult("v2", ValidationStatus.FAILED, message="fallo"),
-            ValidatorResult("v3", ValidationStatus.SKIPPED),
-        ]
+        results = [ValidatorResult(v, ValidationStatus.PASSED) for v in MANDATORY_VALIDATORS]
+        results[1] = ValidatorResult(MANDATORY_VALIDATORS[1], ValidationStatus.FAILED, message="fallo")
+        results[2] = ValidatorResult(MANDATORY_VALIDATORS[2], ValidationStatus.SKIPPED)
         failures = summarize_failures(results)
         assert len(failures) == 2
-        assert failures[0]["validator"] == "v2"
-        assert failures[1]["validator"] == "v3"
+        assert failures[0]["validator"] == MANDATORY_VALIDATORS[1]
+        assert failures[1]["validator"] == MANDATORY_VALIDATORS[2]
         assert "blocking_reason" in failures[0]
 
     def test_passed_not_included(self):
-        results = [ValidatorResult("v1", ValidationStatus.PASSED)]
+        results = [ValidatorResult(v, ValidationStatus.PASSED) for v in MANDATORY_VALIDATORS]
         assert summarize_failures(results) == []
 
 
@@ -215,19 +207,163 @@ class TestValidationSummaryProperties:
     """Pruebas de propiedades de ValidationSummary."""
 
     def test_success_rate(self):
-        results = [
-            ValidatorResult("v1", ValidationStatus.PASSED),
-            ValidatorResult("v2", ValidationStatus.PASSED),
-            ValidatorResult("v3", ValidationStatus.FAILED),
-        ]
+        results = [ValidatorResult(v, ValidationStatus.PASSED) for v in MANDATORY_VALIDATORS]
+        results[0] = ValidatorResult(MANDATORY_VALIDATORS[0], ValidationStatus.FAILED)
         summary = consolidate_results(results)
-        assert summary.success_rate == pytest.approx(2/3)
+        assert isclose(summary.success_rate, 6 / 7)
 
     def test_has_failures(self):
-        results = [ValidatorResult("v1", ValidationStatus.PASSED)]
+        results = [ValidatorResult(v, ValidationStatus.PASSED) for v in MANDATORY_VALIDATORS]
         summary = consolidate_results(results)
         assert not summary.has_failures
 
-        results = [ValidatorResult("v1", ValidationStatus.FAILED)]
+        results = results[:-1]
         summary = consolidate_results(results)
         assert summary.has_failures
+
+
+class TestValidatorResultInputErrorCoverage:
+    """Pruebas de cobertura para input_error() — líneas 57, 85, 116."""
+
+    def test_input_error_valid_message_and_details(self):
+        """input_error() retorna None cuando message y details son válidos."""
+        result = ValidatorResult(
+            "test",
+            ValidationStatus.PASSED,
+            message="valid message",
+            details={"key": "value"},
+        )
+        assert result.input_error() is None
+
+    def test_input_error_invalid_message_type_int(self):
+        """input_error() detecta message no string (int)."""
+        result = ValidatorResult(
+            "test",
+            ValidationStatus.PASSED,
+            message=cast(str, 123),
+            details={},
+        )
+        assert result.input_error() == "metadatos inválidos"
+
+    def test_input_error_invalid_message_type_none(self):
+        """input_error() detecta message=None como inválido (None no es str)."""
+        result = ValidatorResult(
+            "test",
+            ValidationStatus.PASSED,
+            message=cast(str, None),
+            details={},
+        )
+        assert result.input_error() == "metadatos inválidos"
+
+    def test_input_error_invalid_details_type(self):
+        """input_error() detecta details no dict."""
+        result = ValidatorResult(
+            "test",
+            ValidationStatus.PASSED,
+            message="valid",
+            details=cast(dict[str, object], "not a dict"),
+        )
+        assert result.input_error() == "metadatos inválidos"
+
+
+class TestValidatorResultBlockingReasonCoverage:
+    """Pruebas de cobertura para blocking_reason() — líneas 84-85."""
+
+    def test_blocking_reason_non_passed_status(self):
+        """blocking_reason() retorna razón para estados no PASSED."""
+        for status in [
+            ValidationStatus.FAILED,
+            ValidationStatus.ERROR,
+            ValidationStatus.MISSING,
+            ValidationStatus.SKIPPED,
+        ]:
+            result = ValidatorResult("test", status)
+            reason = result.blocking_reason()
+            assert reason is not None
+            assert isinstance(reason, str)
+            assert len(reason) > 0
+
+    def test_blocking_reason_passed_returns_none(self):
+        """blocking_reason() retorna None para PASSED."""
+        result = ValidatorResult("test", ValidationStatus.PASSED)
+        assert result.blocking_reason() is None
+
+
+class TestValidationSummarySuccessRateCoverage:
+    """Pruebas de cobertura para success_rate() — líneas 115-116."""
+
+    def test_success_rate_zero_total(self):
+        """success_rate() retorna 0.0 cuando total == 0."""
+        summary = ValidationSummary(
+            total=0, passed=0, failed=0, skipped=0,
+            errors=0, missing=0, all_passed=False, results=()
+        )
+        assert summary.success_rate == 0.0
+
+    def test_success_rate_positive_total(self):
+        """success_rate() calcula ratio cuando total > 0."""
+        summary = ValidationSummary(
+            total=7, passed=6, failed=1, skipped=0,
+            errors=0, missing=0, all_passed=False, results=()
+        )
+        assert summary.success_rate == 6 / 7
+
+    def test_has_failures_with_errors_only(self):
+        """has_failures detecta errores sin fallos explícitos."""
+        summary = ValidationSummary(
+            total=1, passed=0, failed=0, skipped=0,
+            errors=1, missing=0, all_passed=False, results=()
+        )
+        assert summary.has_failures is True
+
+    def test_has_failures_with_failures_only(self):
+        """has_failures detecta fallos sin errores."""
+        summary = ValidationSummary(
+            total=1, passed=0, failed=1, skipped=0,
+            errors=0, missing=0, all_passed=False, results=()
+        )
+        assert summary.has_failures is True
+
+
+class TestValidationSummaryImmutability:
+    """Inmutabilidad de ValidationSummary (dataclass frozen)."""
+
+    def test_summary_is_frozen(self):
+        """ValidationSummary es inmutable (frozen dataclass)."""
+        summary = ValidationSummary(1, 1, 0, 0, 0, 0, True, ())
+        with pytest.raises(dataclasses.FrozenInstanceError):
+            setattr(summary, 'passed', 0)
+
+
+class TestValidatorResultInvalidNameCoverage:
+    """Pruebas de cobertura para input_error() y blocking_reason() con nombre inválido — líneas 57, 85."""
+
+    def test_input_error_empty_name_returns_invalid_name(self):
+        """input_error() retorna 'nombre de validador inválido' para nombre vacío."""
+        result = ValidatorResult("", ValidationStatus.PASSED)
+        assert result.input_error() == "nombre de validador inválido"
+
+    def test_blocking_reason_empty_name_returns_invalid_name(self):
+        """blocking_reason() retorna 'nombre de validador inválido' para nombre vacío."""
+        result = ValidatorResult("", ValidationStatus.PASSED)
+        assert result.blocking_reason() == "nombre de validador inválido"
+
+    def test_input_error_spaces_only_name_returns_invalid_name(self):
+        """input_error() detecta nombre con solo espacios."""
+        result = ValidatorResult("   ", ValidationStatus.PASSED)
+        assert result.input_error() == "nombre de validador inválido"
+
+    def test_blocking_reason_spaces_only_name_returns_invalid_name(self):
+        """blocking_reason() detecta nombre con solo espacios."""
+        result = ValidatorResult("   ", ValidationStatus.PASSED)
+        assert result.blocking_reason() == "nombre de validador inválido"
+
+    def test_input_error_non_string_name_returns_invalid_name(self):
+        """input_error() detecta nombre no-string (int)."""
+        result = ValidatorResult(123, ValidationStatus.PASSED)
+        assert result.input_error() == "nombre de validador inválido"
+
+    def test_blocking_reason_non_string_name_returns_invalid_name(self):
+        """blocking_reason() detecta nombre no-string (int)."""
+        result = ValidatorResult(123, ValidationStatus.PASSED)
+        assert result.blocking_reason() == "nombre de validador inválido"

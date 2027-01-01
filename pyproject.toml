@@ -59,7 +59,6 @@ exclude = ["tests/fixtures/"]
 
 [tool.bandit]
 exclude_dirs = ["tests/fixtures/",".venv/","build/","dist/"]
-skips = ["B101","B601"]
 
 [tool.pip-audit]
 desc = true
