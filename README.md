@@ -8,29 +8,25 @@
 
 <p align="center"><strong>Una fábrica digital de software, coordinada por inteligencia artificial y guiada por evidencias.</strong></p>
 
-<p align="center">
-  <strong>De una idea a una propuesta de software comprobable.</strong><br>
-  CodeLoop busca coordinar planificación, desarrollo, pruebas, diagnóstico y mejora continua mediante agentes de IA y automatización en Python, con GitHub como centro de trabajo y aprobación humana para los cambios críticos.
-</p>
+<p align="center"><strong>De una idea a una propuesta de software comprobable.</strong></p>
 
 <p align="center">
   <a href="https://github.com/crostinam99/Python-AI-CodeLoop/pull/3"><img src="docs/branding/assets/status-review.svg" alt="Fase 1: en revisión"></a>
   <a href="https://github.com/crostinam99/Python-AI-CodeLoop/actions/runs/53232523043"><img src="docs/branding/assets/status-ci.svg" alt="CI de la versión candidata: exitosa"></a>
 </p>
 
-<p align="center">
-  <a href="#en-pocas-palabras">Resumen</a> ·
-  <a href="#visión">Visión</a> ·
-  <a href="#cómo-funciona">Arquitectura</a> ·
-  <a href="#estado-del-proyecto">Estado</a> ·
-  <a href="#próximo-objetivo--demostrar-la-autonomía">Próximo objetivo</a> ·
-  <a href="#seguridad-y-límites">Seguridad</a> ·
-  <a href="docs/roadmap.md">Roadmap</a> ·
-  <a href="docs/branding/README.md">Identidad visual</a>
-</p>
+**[Estado](#estado-del-proyecto) · [Cómo funciona](#cómo-funciona) · [Seguridad](#seguridad-y-límites) · [Roadmap](docs/roadmap.md)**
 
 > [!IMPORTANT]
 > **Proyecto en desarrollo.** La base Python cuenta con una versión candidata validada en CI, aún pendiente de integración. El motor de coordinación y la autonomía integral en la nube son objetivos en desarrollo, no prestaciones disponibles.
+
+## Estado rápido
+
+| Hoy | Próximo paso | Control |
+| :-- | :-- | :-- |
+| **Fase 1 en revisión** · [PR #3](https://github.com/crostinam99/Python-AI-CodeLoop/pull/3) | Demostrar un ciclo completo entre agentes | **Sin merges automáticos a `main`** |
+
+**Validación de la candidata, no de `main`:** 98/98 pruebas · 7/7 validadores · [CI verificada](https://github.com/crostinam99/Python-AI-CodeLoop/actions/runs/53232523043). [Ver alcance y cobertura](#estado-del-proyecto).
 
 ## En pocas palabras
 
@@ -61,6 +57,11 @@ El sistema se diseña alrededor de tres principios:
 
 El siguiente esquema representa la **arquitectura objetivo**, no el estado de implementación actual.
 
+**Lectura rápida en móvil:** idea → supervisión Grok → coordinación Python → desarrollo Claude → validación GitHub → revisión humana. Si fallan las pruebas, el sistema previsto diagnostica, reintenta con límites o escala el bloqueo.
+
+<details>
+<summary><strong>Ver diagrama completo del circuito previsto</strong></summary>
+
 ```mermaid
 flowchart TD
     A["Usuario · idea o tarea"] --> B["Grok · dirección y revisión técnica"]
@@ -74,6 +75,8 @@ flowchart TD
     I -->|"Si procede: volver a validar"| C
     I -->|"Límite o bloqueo"| B
 ```
+
+</details>
 
 | Componente | Responsabilidad prevista |
 | :-- | :-- |
@@ -124,26 +127,15 @@ La base actualmente integra comprobaciones de compilación, lint, formato, tipos
 
 ## Roadmap
 
-| Fase | Entrega | Estado de referencia |
-| :-- | :-- | :-- |
-| 1 | Fundación Python y controles de calidad | En revisión |
-| 2 | Motor de coordinación y recuperación | En desarrollo |
-| 3 | Integración Grok–Claude | Planificada |
-| 4 | Autonomía en nube y gestión de cuota | Planificada |
-| 5 | Proveedores de IA intercambiables | Planificada |
-| 6 | Especialización por tipos de proyecto | Planificada |
-| 7 | Plataforma, documentación e interfaz | Planificada |
-| 8 | Evaluación integral y comparativa | Planificada |
+**En revisión:** Fase 1 · Fundación Python y controles de calidad.
 
-[Consultar roadmap y criterios de aceptación →](docs/roadmap.md)
+**En desarrollo:** Fase 2 · Motor de coordinación y recuperación.
+
+**Planificadas:** Fases 3–8 · Integración Grok–Claude, autonomía en nube, proveedores intercambiables, especialización, plataforma y evaluación integral.
+
+[Ver las ocho fases y sus criterios de aceptación](docs/roadmap.md).
 
 ## Explorar el proyecto
-
-<p align="center">
-  <a href="https://github.com/crostinam99/Python-AI-CodeLoop/pulls"><strong>Pull requests</strong></a> ·
-  <a href="https://github.com/crostinam99/Python-AI-CodeLoop/actions"><strong>GitHub Actions</strong></a> ·
-  <a href="https://github.com/crostinam99/Python-AI-CodeLoop/issues"><strong>Issues</strong></a>
-</p>
 
 - [Pull requests](https://github.com/crostinam99/Python-AI-CodeLoop/pulls) — cambios propuestos y revisiones.
 - [GitHub Actions](https://github.com/crostinam99/Python-AI-CodeLoop/actions) — ejecuciones y resultados.
