@@ -7,6 +7,11 @@
 <p align="center"><strong>Una fábrica digital de software, coordinada por inteligencia artificial y guiada por evidencias.</strong></p>
 
 <p align="center">
+  <strong>De una idea a una propuesta de software comprobable.</strong><br>
+  CodeLoop busca coordinar planificación, desarrollo, pruebas, diagnóstico y mejora continua mediante agentes de IA y automatización en Python, con GitHub como centro de trabajo y aprobación humana para los cambios críticos.
+</p>
+
+<p align="center">
   <a href="https://github.com/crostinam99/Python-AI-CodeLoop/pull/3"><img src="docs/branding/assets/status-review.svg" alt="Fase 1: en revisión"></a>
   <a href="https://github.com/crostinam99/Python-AI-CodeLoop/actions/runs/53232523043"><img src="docs/branding/assets/status-ci.svg" alt="CI de la versión candidata: exitosa"></a>
 </p>
@@ -21,6 +26,17 @@
 
 > [!IMPORTANT]
 > **Proyecto en desarrollo.** La base Python cuenta con una versión candidata validada en CI, aún pendiente de integración. El motor de coordinación y la autonomía integral en la nube son objetivos en desarrollo, no prestaciones disponibles.
+
+## En pocas palabras
+
+| ¿Qué ofrece el diseño? | ¿Qué significa? |
+| :-- | :-- |
+| **Coordinación de agentes** | Grok supervisa y Claude desarrolla en la configuración inicial; los roles intercambiables son una meta posterior. |
+| **Automatización verificable** | Python ejecutará las tareas repetitivas y GitHub conservará el historial y las evidencias. |
+| **Seguridad por diseño** | Pruebas y revisión antes de proponer cambios; la integración en `main` queda bajo control humano. |
+| **Autonomía como prioridad** | Primero demostrar el circuito completo sin intervención constante; después ampliar capacidades. |
+
+**Estado actual:** la base Python candidata tiene validaciones satisfactorias; el flujo autónomo integral todavía no está disponible. Este repositorio documenta tanto las evidencias actuales como la arquitectura prevista.
 
 ## Visión
 
@@ -77,6 +93,14 @@ El objetivo es actuar bajo demanda, limitar reintentos, ahorrar cuota y preserva
 Fuente de las métricas: [PR #3 · Python foundation and CI](https://github.com/crostinam99/Python-AI-CodeLoop/pull/3), candidata `7f91d72`. La CI exitosa corresponde a esa rama, **no a una entrega integrada en `main`**. La cobertura no garantiza ausencia de errores ni autonomía del sistema completo.
 
 La base actualmente integra comprobaciones de compilación, lint, formato, tipos, tests y auditorías de seguridad y dependencias en la rama candidata. No se ofrece instalador, release estable ni instrucciones de ejecución del sistema completo hasta disponer de una versión revisada.
+
+## Seguridad y límites
+
+- **Sin fusiones automáticas a `main`:** los cambios críticos requieren aprobación del propietario.
+- **Pruebas antes de integrar:** cada propuesta debe acompañarse de resultados verificables y revisión de seguridad.
+- **Coste controlado:** objetivo de coste incremental de 0 €, sin cambios automáticos a proveedores de pago cuando se agoten las cuotas.
+- **Operación bajo demanda:** evitar procesos de IA permanentes y reintentos ilimitados.
+- **Estado recuperable:** preservar contexto y progreso para reanudar tareas sin empezar desde cero (objetivo del motor en desarrollo).
 
 ## Roadmap
 
