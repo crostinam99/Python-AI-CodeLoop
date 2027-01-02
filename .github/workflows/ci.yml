@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.14"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install uv (locked version 0.14.0)
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: "0.14.0"
+          enable-cache: false
+
+      - name: Sync dependencies (locked)
+        run: uv sync --locked --extra dev --python ${{ matrix.python-version }}
+
+      - name: Compileall (syntax check)
+        run: uv run --no-sync python -m compileall -q src
+
+      - name: Ruff (lint)
+        run: uv run --no-sync ruff check src
+
+      - name: Black (format check)
+        run: uv run --no-sync black --check src
+
+      - name: MyPy (strict type check)
+        run: uv run --no-sync mypy --strict src
+
+      - name: Pytest + Coverage (combined >= 99%)
+        run: |
+          uv run --no-sync pytest tests/ \
+            --cov=src --cov-branch \
+            --cov-report=term-missing --cov-report=json:coverage.json \
+            --cov-fail-under=99
+
+      - name: Coverage gates (lines and branches >= 99%)
+        run: |
+          uv run --no-sync python - <<'PYCODE'
+          import json
+          from pathlib import Path
+
+          totals = json.loads(Path("coverage.json").read_text(encoding="utf-8"))["totals"]
+          for label, covered_key, total_key in (
+              ("lines", "covered_lines", "num_statements"),
+              ("branches", "covered_branches", "num_branches"),
+          ):
+              covered, total = totals[covered_key], totals[total_key]
+              if type(covered) is not int or type(total) is not int:
+                  raise SystemExit(f"Invalid {label} coverage counts")
+              if not 0 <= covered <= total or total == 0:
+                  raise SystemExit(f"Invalid {label} coverage counts")
+              print(f"{label}: {covered}/{total} ({100 * covered / total:.2f}%)")
+              if 100 * covered < 99 * total:
+                  raise SystemExit(f"{label} coverage below 99%")
+          PYCODE
+
+      - name: Bandit (security scan, loads pyproject.toml)
+        run: uv run --no-sync bandit -c pyproject.toml -r src -f json
+
+      - name: Pip-audit (dependency audit)
+        run: uv run --no-sync pip-audit --format=json
