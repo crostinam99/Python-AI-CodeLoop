@@ -16,13 +16,13 @@
 
 ## Estado rápido
 
-| Dato | Situación |
+| **Estado** | **Detalle** |
 | :-- | :-- |
 | **Hoy** | Fase 1 en revisión · [PR #3](https://github.com/crostinam99/Python-AI-CodeLoop/pull/3) |
 | **Próximo paso** | Demostrar un ciclo completo entre agentes |
 | **Control** | Sin merges automáticos a `main` |
 
-**Evidencia de la candidata:** 98/98 pruebas · 7/7 validadores · [CI verificada](https://github.com/crostinam99/Python-AI-CodeLoop/actions/runs/53232523043). [Ver alcance y cobertura](#estado-del-proyecto).
+**Evidencia de la candidata (no de `main`):** 98/98 pruebas · 7/7 validadores · [CI verificada](https://github.com/crostinam99/Python-AI-CodeLoop/actions/runs/53232523043). [Ver alcance y cobertura](#estado-del-proyecto).
 
 ## En pocas palabras
 
@@ -51,7 +51,7 @@ El siguiente esquema representa la **arquitectura objetivo**, no el estado de im
 
 **Recorrido previsto:** idea → Grok → Python → Claude → GitHub Actions → PR → aprobación humana. Ante fallos, diagnóstico y reintentos limitados o escalado.
 
-<details open>
+<details>
 <summary><strong>Esquema de arquitectura · desplegar u ocultar</strong></summary>
 
 ```mermaid
