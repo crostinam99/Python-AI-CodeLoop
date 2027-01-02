@@ -26,9 +26,7 @@ def check_policy(
         summary.passed + summary.failed + summary.skipped + summary.errors + summary.missing
     )
     reported = tuple(f"{item['validator']}: {item['blocking_reason']}" for item in failures)
-    assert reported == tuple(
-        reason for reason in summary.blocking_reasons if reason != "lista de resultados vacía"
-    )
+    assert reported == summary.blocking_reasons
 
 
 def test_every_mandatory_status_combination() -> None:

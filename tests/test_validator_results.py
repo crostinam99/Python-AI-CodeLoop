@@ -77,7 +77,8 @@ class TestConsolidateResults:
         summary = consolidate_results([])
         assert summary.all_passed is False
         assert summary.missing == len(MANDATORY_VALIDATORS)
-        assert "lista de resultados vacía" in summary.blocking_reasons
+        assert "input: lista de resultados vacía" in summary.blocking_reasons
+        assert summary.errors == 1
 
     def test_all_passed_returns_true(self):
         results = [

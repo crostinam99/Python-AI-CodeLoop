@@ -21,7 +21,9 @@ class ValidationStatus(StrEnum):
 
     @classmethod
     def from_string(cls, value: object) -> ValidationStatus:
-        if not isinstance(value, str):
+        if type(value) is ValidationStatus:
+            return value
+        if type(value) is not str:
             return cls.ERROR
         try:
             return cls(value.lower())
@@ -40,17 +42,38 @@ MANDATORY_VALIDATORS = (
 )
 
 
-def _valid_name(name: object) -> bool:
-    return isinstance(name, str) and bool(name) and name == name.strip()
-
-
+_MAX_VALIDATOR_NAME = 128
+_MAX_MESSAGE_LENGTH = 65_536
+_MAX_DURATION_MS = (1 << 53) - 1
+_MAX_VALIDATORS = 64
+_MAX_RESULTS = 128
 _MAX_DETAILS_DEPTH = 64
 _MAX_DETAILS_NODES = 10_000
 _MAX_DETAILS_SIZE = 1_048_576
+_MAX_DETAILS_INTEGER_BITS = 2048
 
 
-def _copy_json_value(value: object, depth: int, budget: list[int]) -> object:
-    """Copy native JSON values without invoking arbitrary object serializers."""
+def _valid_name(name: object) -> bool:
+    return (
+        type(name) is str
+        and 0 < len(name) <= _MAX_VALIDATOR_NAME
+        and name == name.strip()
+        and name.isprintable()
+    )
+
+
+def _valid_message(message: object) -> bool:
+    if type(message) is not str or len(message) > _MAX_MESSAGE_LENGTH:
+        return False
+    try:
+        message.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _charge_json_budget(value: object, depth: int, budget: list[int]) -> None:
+    """Charge the depth, node and payload budgets before copying a value."""
     budget[0] -= 1
     if depth > _MAX_DETAILS_DEPTH or budget[0] < 0:
         raise ValueError
@@ -61,7 +84,21 @@ def _copy_json_value(value: object, depth: int, budget: list[int]) -> object:
     if budget[1] < 0:
         raise ValueError
 
-    if value is None or type(value) in (str, bool, int):
+
+def _copy_json_value(value: object, depth: int, budget: list[int]) -> object:
+    """Copy native JSON values without invoking arbitrary object serializers."""
+    _charge_json_budget(value, depth, budget)
+
+    # Identity comparisons cannot invoke a foreign metaclass's equality hook.
+    # Bound integers independently of CPython's configurable decimal limit.
+    if type(value) is str:
+        value.encode("utf-8")
+        return value
+    if type(value) is int:
+        if value.bit_length() > _MAX_DETAILS_INTEGER_BITS:
+            raise ValueError
+        return value
+    if value is None or type(value) is bool:
         return value
     if type(value) is float and isfinite(value):
         return value
@@ -118,15 +155,11 @@ class ValidatorResult:
         """Describe una entrada inválida sin confiar en sus valores."""
         if not _valid_name(self.validator):
             return "nombre de validador inválido"
-        if not isinstance(self.status, ValidationStatus):
+        if type(self.status) is not ValidationStatus:
             return "estado no reconocido"
-        if not isinstance(self.message, str) or object.__getattribute__(self, "details") is None:
+        if not _valid_message(self.message) or object.__getattribute__(self, "details") is None:
             return "metadatos inválidos"
-        if (
-            not isinstance(self.duration_ms, int)
-            or isinstance(self.duration_ms, bool)
-            or self.duration_ms < 0
-        ):
+        if type(self.duration_ms) is not int or not 0 <= self.duration_ms <= _MAX_DURATION_MS:
             return "duración inválida"
         return None
 
@@ -187,7 +220,11 @@ class ValidationSummary:
 
 def _required_validators(mandatory: tuple[str, ...]) -> tuple[tuple[str, ...], bool]:
     """La configuración solo puede ampliar los siete validadores base."""
-    if not isinstance(mandatory, tuple) or not all(_valid_name(v) for v in mandatory):
+    if (
+        type(mandatory) is not tuple
+        or len(mandatory) > _MAX_VALIDATORS
+        or not all(_valid_name(v) for v in mandatory)
+    ):
         return MANDATORY_VALIDATORS, False
     valid = len(set(mandatory)) == len(mandatory) and set(MANDATORY_VALIDATORS).issubset(mandatory)
     return tuple(dict.fromkeys((*MANDATORY_VALIDATORS, *mandatory))), valid
@@ -197,7 +234,7 @@ def _normalize_result(
     result: object, required: tuple[str, ...], seen: set[str], duplicates: list[str]
 ) -> tuple[ValidatorResult, str | None]:
     """Convierte una entrada inválida o duplicada en un error explícito."""
-    if not isinstance(result, ValidatorResult) or not _valid_name(result.validator):
+    if type(result) is not ValidatorResult or not _valid_name(result.validator):
         reason = "resultado o nombre de validador inválido"
         return ValidatorResult("input", ValidationStatus.ERROR, reason), reason
 
@@ -241,12 +278,17 @@ def _consolidate_results(
         reason = "política obligatoria inválida"
         record(ValidatorResult("policy", ValidationStatus.ERROR, reason), reason)
 
-    if not isinstance(results, list):
+    if type(results) is not list:
         reason = "lista de resultados inválida"
         record(ValidatorResult("input", ValidationStatus.ERROR, reason), reason)
         results = []
-    if not results:
-        blocking_reasons.append("lista de resultados vacía")
+    elif len(results) > _MAX_RESULTS:
+        reason = "límite de resultados excedido"
+        record(ValidatorResult("input", ValidationStatus.ERROR, reason), reason)
+        results = []
+    elif not results:
+        reason = "lista de resultados vacía"
+        record(ValidatorResult("input", ValidationStatus.ERROR, reason), reason)
 
     for result in results:
         normalized_result, normalized_reason = _normalize_result(result, required, seen, duplicates)
