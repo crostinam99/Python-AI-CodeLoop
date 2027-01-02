@@ -4,6 +4,8 @@
 
 <h1 align="center">Python-AI-CodeLoop</h1>
 
+<p align="center"><sub>DESARROLLAR · VALIDAR · MEJORAR</sub></p>
+
 <p align="center"><strong>Una fábrica digital de software, coordinada por inteligencia artificial y guiada por evidencias.</strong></p>
 
 <p align="center">
@@ -17,9 +19,11 @@
 </p>
 
 <p align="center">
+  <a href="#en-pocas-palabras">Resumen</a> ·
   <a href="#visión">Visión</a> ·
   <a href="#cómo-funciona">Arquitectura</a> ·
   <a href="#estado-del-proyecto">Estado</a> ·
+  <a href="#seguridad-y-límites">Seguridad</a> ·
   <a href="docs/roadmap.md">Roadmap</a> ·
   <a href="docs/branding/README.md">Identidad visual</a>
 </p>
@@ -29,12 +33,40 @@
 
 ## En pocas palabras
 
-| ¿Qué ofrece el diseño? | ¿Qué significa? |
-| :-- | :-- |
-| **Coordinación de agentes** | Grok supervisa y Claude desarrolla en la configuración inicial; los roles intercambiables son una meta posterior. |
-| **Automatización verificable** | Python ejecutará las tareas repetitivas y GitHub conservará el historial y las evidencias. |
-| **Seguridad por diseño** | Pruebas y revisión antes de proponer cambios; la integración en `main` queda bajo control humano. |
-| **Autonomía como prioridad** | Primero demostrar el circuito completo sin intervención constante; después ampliar capacidades. |
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🧭 Coordinación de agentes
+
+**Grok supervisa · Claude desarrolla** en la configuración inicial. Los roles intercambiables son una evolución prevista.
+
+</td>
+<td width="50%" valign="top">
+
+### ⚙️ Automatización verificable
+
+Python coordinará tareas repetitivas y GitHub conservará el historial, los resultados y las evidencias.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🛡️ Seguridad por diseño
+
+Pruebas, revisión y trazabilidad antes de proponer cambios. La integración en `main` queda bajo control humano.
+
+</td>
+<td valign="top">
+
+### 🔁 Autonomía como prioridad
+
+Primero demostrar el circuito completo sin intervención constante; después ampliar herramientas y proveedores.
+
+</td>
+</tr>
+</table>
 
 **Estado actual:** la base Python candidata tiene validaciones satisfactorias; el flujo autónomo integral todavía no está disponible. Este repositorio documenta tanto las evidencias actuales como la arquitectura prevista.
 
@@ -51,6 +83,8 @@ El sistema se diseña alrededor de tres principios:
 | **Control humano** | La incorporación de cambios a `main` y las decisiones críticas requieren autorización humana. |
 
 ## Cómo funciona
+
+<p align="center"><sub>IDEA → SUPERVISIÓN → DESARROLLO → VALIDACIÓN → REVISIÓN HUMANA</sub></p>
 
 El siguiente esquema representa la **arquitectura objetivo**, no el estado de implementación actual.
 
@@ -118,6 +152,12 @@ La base actualmente integra comprobaciones de compilación, lint, formato, tipos
 [Consultar roadmap y criterios de aceptación →](docs/roadmap.md)
 
 ## Explorar el proyecto
+
+<p align="center">
+  <a href="https://github.com/crostinam99/Python-AI-CodeLoop/pulls"><strong>Pull requests</strong></a> ·
+  <a href="https://github.com/crostinam99/Python-AI-CodeLoop/actions"><strong>GitHub Actions</strong></a> ·
+  <a href="https://github.com/crostinam99/Python-AI-CodeLoop/issues"><strong>Issues</strong></a>
+</p>
 
 - [Pull requests](https://github.com/crostinam99/Python-AI-CodeLoop/pulls) — cambios propuestos y revisiones.
 - [GitHub Actions](https://github.com/crostinam99/Python-AI-CodeLoop/actions) — ejecuciones y resultados.
