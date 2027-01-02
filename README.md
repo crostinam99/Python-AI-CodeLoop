@@ -23,6 +23,7 @@
   <a href="#visión">Visión</a> ·
   <a href="#cómo-funciona">Arquitectura</a> ·
   <a href="#estado-del-proyecto">Estado</a> ·
+  <a href="#próximo-objetivo--demostrar-la-autonomía">Próximo objetivo</a> ·
   <a href="#seguridad-y-límites">Seguridad</a> ·
   <a href="docs/roadmap.md">Roadmap</a> ·
   <a href="docs/branding/README.md">Identidad visual</a>
@@ -33,42 +34,14 @@
 
 ## En pocas palabras
 
-<table>
-<tr>
-<td width="50%" valign="top">
+**CodeLoop busca convertir una idea en software verificable sin tener que coordinar manualmente cada paso entre asistentes.** El sistema se construye por fases y conserva el control humano sobre las decisiones críticas.
 
-### 🧭 Coordinación de agentes
+- **🧭 Dirección técnica:** Grok supervisa y revisa; Claude desarrolla en la configuración inicial. Los proveedores y roles intercambiables son un objetivo futuro.
+- **⚙️ Coordinación:** Python gestionará las tareas repetitivas, el estado y la recuperación; GitHub registrará cambios y evidencias.
+- **🛡️ Validación:** pruebas, revisión de seguridad y pull requests antes de proponer la integración en `main`.
+- **🔁 Autonomía:** prioridad actual: demostrar un ciclo completo bajo demanda sin intervención manual constante.
 
-**Grok supervisa · Claude desarrolla** en la configuración inicial. Los roles intercambiables son una evolución prevista.
-
-</td>
-<td width="50%" valign="top">
-
-### ⚙️ Automatización verificable
-
-Python coordinará tareas repetitivas y GitHub conservará el historial, los resultados y las evidencias.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### 🛡️ Seguridad por diseño
-
-Pruebas, revisión y trazabilidad antes de proponer cambios. La integración en `main` queda bajo control humano.
-
-</td>
-<td valign="top">
-
-### 🔁 Autonomía como prioridad
-
-Primero demostrar el circuito completo sin intervención constante; después ampliar herramientas y proveedores.
-
-</td>
-</tr>
-</table>
-
-**Estado actual:** la base Python candidata tiene validaciones satisfactorias; el flujo autónomo integral todavía no está disponible. Este repositorio documenta tanto las evidencias actuales como la arquitectura prevista.
+> **Situación actual:** existe una base Python candidata con pruebas satisfactorias, pero la autonomía integral aún no está disponible. Las secciones de arquitectura describen el sistema previsto, no una función ya entregada.
 
 ## Visión
 
@@ -111,6 +84,19 @@ flowchart TD
 | **Usuario** | Aprobar decisiones críticas y mantener el control de la rama principal. |
 
 El objetivo es actuar bajo demanda, limitar reintentos, ahorrar cuota y preservar el progreso cuando una tarea se interrumpe. La ejecución con el ordenador apagado y la comunicación autónoma entre agentes todavía deben demostrarse.
+
+## Próximo objetivo · demostrar la autonomía
+
+El siguiente hito es verificar, con una tarea real y evidencias reproducibles, que el circuito puede avanzar sin trasladar manualmente instrucciones entre asistentes:
+
+1. Grok define o supervisa la tarea.
+2. Claude prepara cambios en una rama aislada.
+3. Python coordina el estado, los límites y la recuperación.
+4. GitHub Actions ejecuta las comprobaciones.
+5. Se presenta una pull request con resultados para revisión.
+6. **La incorporación a `main` requiere autorización humana explícita.**
+
+**Este circuito completo todavía no se ha demostrado.** No se publicará como funcional hasta superar una validación de extremo a extremo.
 
 ## Estado del proyecto
 
