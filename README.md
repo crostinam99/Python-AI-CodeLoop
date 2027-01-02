@@ -2,13 +2,7 @@
   <img src="docs/branding/assets/banner.png" alt="Python-AI-CodeLoop — Ingeniería de software con IA. Desarrollar, validar y mejorar." width="100%">
 </p>
 
-<h1 align="center">Python-AI-CodeLoop</h1>
-
-<p align="center"><sub>DESARROLLAR · VALIDAR · MEJORAR</sub></p>
-
 <p align="center"><strong>Una fábrica digital de software, coordinada por inteligencia artificial y guiada por evidencias.</strong></p>
-
-<p align="center"><strong>De una idea a una propuesta de software comprobable.</strong></p>
 
 <p align="center">
   <a href="https://github.com/crostinam99/Python-AI-CodeLoop/pull/3"><img src="docs/branding/assets/status-review.svg" alt="Fase 1: en revisión"></a>
@@ -22,11 +16,13 @@
 
 ## Estado rápido
 
-| Hoy | Próximo paso | Control |
-| :-- | :-- | :-- |
-| **Fase 1 en revisión** · [PR #3](https://github.com/crostinam99/Python-AI-CodeLoop/pull/3) | Demostrar un ciclo completo entre agentes | **Sin merges automáticos a `main`** |
+| Dato | Situación |
+| :-- | :-- |
+| **Hoy** | Fase 1 en revisión · [PR #3](https://github.com/crostinam99/Python-AI-CodeLoop/pull/3) |
+| **Próximo paso** | Demostrar un ciclo completo entre agentes |
+| **Control** | Sin merges automáticos a `main` |
 
-**Validación de la candidata, no de `main`:** 98/98 pruebas · 7/7 validadores · [CI verificada](https://github.com/crostinam99/Python-AI-CodeLoop/actions/runs/53232523043). [Ver alcance y cobertura](#estado-del-proyecto).
+**Evidencia de la candidata:** 98/98 pruebas · 7/7 validadores · [CI verificada](https://github.com/crostinam99/Python-AI-CodeLoop/actions/runs/53232523043). [Ver alcance y cobertura](#estado-del-proyecto).
 
 ## En pocas palabras
 
@@ -36,8 +32,6 @@
 - **⚙️ Coordinación:** Python gestionará las tareas repetitivas, el estado y la recuperación; GitHub registrará cambios y evidencias.
 - **🛡️ Validación:** pruebas, revisión de seguridad y pull requests antes de proponer la integración en `main`.
 - **🔁 Autonomía:** prioridad actual: demostrar un ciclo completo bajo demanda sin intervención manual constante.
-
-> **Situación actual:** existe una base Python candidata con pruebas satisfactorias, pero la autonomía integral aún no está disponible. Las secciones de arquitectura describen el sistema previsto, no una función ya entregada.
 
 ## Visión
 
@@ -74,6 +68,13 @@ flowchart TD
     F -->|No| I["Diagnóstico y reparación acotada"]
     I -->|"Si procede: volver a validar"| C
     I -->|"Límite o bloqueo"| B
+    classDef base fill:#111E35,stroke:#36516B,color:#D9E7F5,stroke-width:1.5px;
+    classDef accent fill:#116D72,stroke:#45D9C6,color:#FFFFFF,stroke-width:2px;
+    classDef decision fill:#F2C46A,stroke:#A66A16,color:#111E35,stroke-width:2px;
+    class A,B,C,D,E,I base;
+    class G,H accent;
+    class F decision;
+    linkStyle default stroke:#45A9B2,stroke-width:1.5px;
 ```
 
 </details>
@@ -99,7 +100,7 @@ El siguiente hito es verificar, con una tarea real y evidencias reproducibles, q
 5. Se presenta una pull request con resultados para revisión.
 6. **La incorporación a `main` requiere autorización humana explícita.**
 
-**Este circuito completo todavía no se ha demostrado.** No se publicará como funcional hasta superar una validación de extremo a extremo.
+La demostración de extremo a extremo sigue pendiente; se exigirá evidencia reproducible antes de presentarla como funcional.
 
 ## Estado del proyecto
 
