@@ -47,25 +47,23 @@ El sistema se diseña alrededor de tres principios:
 
 ## Cómo funciona
 
-<p align="center"><sub>IDEA → SUPERVISIÓN → DESARROLLO → VALIDACIÓN → REVISIÓN HUMANA</sub></p>
-
 El siguiente esquema representa la **arquitectura objetivo**, no el estado de implementación actual.
 
-**Lectura rápida en móvil:** idea → supervisión Grok → coordinación Python → desarrollo Claude → validación GitHub → revisión humana. Si fallan las pruebas, el sistema previsto diagnostica, reintenta con límites o escala el bloqueo.
+**Recorrido previsto:** idea → Grok → Python → Claude → GitHub Actions → PR → aprobación humana. Ante fallos, diagnóstico y reintentos limitados o escalado.
 
-<details>
-<summary><strong>Ver diagrama completo del circuito previsto</strong></summary>
+<details open>
+<summary><strong>Esquema de arquitectura · desplegar u ocultar</strong></summary>
 
 ```mermaid
 flowchart TD
-    A["Usuario · idea o tarea"] --> B["Grok · dirección y revisión técnica"]
-    B --> C["Motor Python · coordinación y memoria"]
-    C --> D["Claude · desarrollo y corrección"]
-    D --> E["GitHub Actions · validación"]
-    E --> F{"¿Supera los controles?"}
-    F -->|Sí| G["Pull request · evidencias"]
-    G --> H["Usuario · decisión final"]
-    F -->|No| I["Diagnóstico y reparación acotada"]
+    A["Idea del usuario"] --> B["Grok · supervisión"]
+    B --> C["Python · coordinación"]
+    C --> D["Claude · desarrollo"]
+    D --> E["GitHub Actions · pruebas"]
+    E --> F{"¿Validado?"}
+    F -->|Sí| G["PR · evidencias"]
+    G --> H["Usuario · aprobación"]
+    F -->|No| I["Diagnóstico y reparación"]
     I -->|"Si procede: volver a validar"| C
     I -->|"Límite o bloqueo"| B
     classDef base fill:#111E35,stroke:#36516B,color:#D9E7F5,stroke-width:1.5px;
@@ -79,13 +77,13 @@ flowchart TD
 
 </details>
 
-| Componente | Responsabilidad prevista |
-| :-- | :-- |
-| **Grok** | Supervisar, investigar alternativas, revisar decisiones técnicas y resolver escalaciones. |
-| **Claude** | Desarrollar cambios, corregir errores y aportar propuestas verificables. |
-| **Python** | Coordinar tareas por eventos, ejecutar automatizaciones y conservar el estado. |
-| **GitHub + Actions** | Centralizar historial, tareas, pull requests y evidencias de validación. |
-| **Usuario** | Aprobar decisiones críticas y mantener el control de la rama principal. |
+**Responsabilidades previstas:**
+
+- **Grok:** supervisar, investigar alternativas, revisar decisiones técnicas y resolver escalaciones.
+- **Claude:** desarrollar cambios, corregir errores y aportar propuestas verificables.
+- **Python:** coordinar tareas por eventos, ejecutar automatizaciones y conservar el estado.
+- **GitHub + Actions:** centralizar historial, tareas, pull requests y evidencias de validación.
+- **Usuario:** aprobar decisiones críticas y mantener el control de la rama principal.
 
 El objetivo es actuar bajo demanda, limitar reintentos, ahorrar cuota y preservar el progreso cuando una tarea se interrumpe. La ejecución con el ordenador apagado y la comunicación autónoma entre agentes todavía deben demostrarse.
 
