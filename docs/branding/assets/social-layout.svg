@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title description">
+  <title id="title">Python-AI-CodeLoop — vista social</title>
+  <desc id="description">Marca CodeLoop con la mascota original y el lema de ingeniería verificable.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#081125"/><stop offset="1" stop-color="#101D39"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#0E7D83" stop-opacity=".75"/><stop offset="1" stop-color="#0C263F" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#88A7C6" stroke-opacity=".09" stroke-width="1"/></pattern>
+    <linearGradient id="accent"><stop stop-color="#40F9DF"/><stop offset="1" stop-color="#7FD8FF"/></linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <ellipse cx="978" cy="324" rx="340" ry="310" fill="url(#glow)"/>
+  <rect x="32" y="32" width="1216" height="576" rx="20" fill="none" stroke="#355473" stroke-width="1.5"/>
+  <circle cx="962" cy="324" r="238" fill="none" stroke="#52DCE0" stroke-opacity=".13" stroke-width="1.4"/>
+  <path d="M76 118H108" stroke="#42F7CF" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="76" cy="118" r="4" fill="#42F7CF"/>
+  <text x="125" y="124" font-family="DejaVu Sans Mono,monospace" font-size="16" letter-spacing="2.6" fill="#7BEEDC">INGENIERÍA DE SOFTWARE CON IA</text>
+  <text x="70" y="242" font-family="Inter,DejaVu Sans,sans-serif" font-size="78" letter-spacing="-4" font-weight="700" fill="#F2F6FF">Python-AI-</text>
+  <text x="67" y="350" font-family="Inter,DejaVu Sans,sans-serif" font-size="118" letter-spacing="-6.6" font-weight="800" fill="url(#accent)">CodeLoop</text>
+  <text x="77" y="420" font-family="Inter,DejaVu Sans,sans-serif" font-size="27" font-weight="500" fill="#B5C9E0">Desarrollar. Validar. Mejorar.</text>
+  <path d="M78 464H600" stroke="#385474" stroke-width="1"/>
+  <text x="78" y="498" font-family="DejaVu Sans Mono,monospace" font-size="15" letter-spacing="1.2" fill="#9AB4D1">github.com/crostinam99/Python-AI-CodeLoop</text>
+  <image x="736" y="70" width="470" height="500" xlink:href="mascot.png" preserveAspectRatio="xMidYMid meet"/>
+</svg>

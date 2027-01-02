@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="480" viewBox="0 0 1280 480" role="img" aria-labelledby="title description">
+  <title id="title">Python-AI-CodeLoop</title>
+  <desc id="description">Identidad de CodeLoop: ingeniería de software con IA, con su mascota robot de estilo pixel art.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#081125"/><stop offset="1" stop-color="#101D39"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#0B6A73" stop-opacity=".85"/><stop offset="1" stop-color="#0C263F" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#88A7C6" stroke-opacity=".09" stroke-width="1"/></pattern>
+    <linearGradient id="accent"><stop stop-color="#40F9DF"/><stop offset="1" stop-color="#7FD8FF"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="1278" height="478" rx="28" fill="url(#bg)" stroke="#294467" stroke-width="2"/>
+  <rect x="22" y="22" width="1236" height="436" rx="20" fill="url(#grid)" opacity=".75"/>
+  <ellipse cx="960" cy="248" rx="348" ry="310" fill="url(#glow)"/>
+  <circle cx="965" cy="240" r="205" fill="none" stroke="#50D8DE" stroke-opacity=".14" stroke-width="1.5"/>
+  <circle cx="965" cy="240" r="222" fill="none" stroke="#50D8DE" stroke-opacity=".09" stroke-width="1" stroke-dasharray="4 10"/>
+  <path d="M707 77H745M726 58V96M1197 409H1235M1216 390V428" stroke="#75D6E4" opacity=".3" stroke-width="1"/>
+  <path d="M71 75H100" stroke="#42F7CF" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="72" cy="75" r="4" fill="#42F7CF"/>
+  <text x="116" y="81" font-family="DejaVu Sans Mono,monospace" font-size="16" letter-spacing="2.6" fill="#7BEEDC">INGENIERÍA DE SOFTWARE CON IA</text>
+  <text x="66" y="180" font-family="Inter,DejaVu Sans,sans-serif" font-size="75" letter-spacing="-3.6" font-weight="700" fill="#F2F6FF">Python-AI-</text>
+  <text x="64" y="278" font-family="Inter,DejaVu Sans,sans-serif" font-size="113" letter-spacing="-6.5" font-weight="800" fill="url(#accent)">CodeLoop</text>
+  <text x="71" y="340" font-family="Inter,DejaVu Sans,sans-serif" font-size="25" font-weight="500" fill="#B5C9E0">Desarrollar. Validar. Mejorar.</text>
+  <path d="M72 384H603" stroke="#385474" stroke-width="1"/>
+  <g font-family="DejaVu Sans Mono,monospace" font-size="14" letter-spacing="1.4" fill="#9AB4D1">
+    <text x="72" y="416">PYTHON</text><circle cx="159" cy="411" r="3" fill="#43E8CF"/>
+    <text x="178" y="416">AUTOMATIZACIÓN</text><circle cx="328" cy="411" r="3" fill="#43E8CF"/>
+    <text x="346" y="416">CONTROL HUMANO</text>
+  </g>
+  <image x="737" y="25" width="475" height="430" xlink:href="mascot.png" preserveAspectRatio="xMidYMid meet"/>
+</svg>

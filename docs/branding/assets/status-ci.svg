@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="183" height="28" viewBox="0 0 183 28" role="img" aria-label="CI candidata: exitosa">
+  <rect x=".5" y=".5" width="182" height="27" rx="6" fill="#111E35" stroke="#36516B"/>
+  <rect x="1" y="1" width="109" height="26" rx="5" fill="#23354C"/>
+  <text x="55" y="18" text-anchor="middle" fill="#D9E7F5" font-family="DejaVu Sans,sans-serif" font-size="10.5" font-weight="700">CI CANDIDATA</text>
+  <circle cx="121" cy="14" r="3" fill="#45EACB"/>
+  <text x="150" y="18" text-anchor="middle" fill="#7BEEDC" font-family="DejaVu Sans,sans-serif" font-size="10.5" font-weight="700">EXITOSA</text>
+</svg>
